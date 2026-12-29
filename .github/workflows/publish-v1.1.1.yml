@@ -1,0 +1,36 @@
+name: Publish v1.1.1
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the files
+        run: |
+          dl() { curl -fsSL -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          mkdir -p /tmp/rel
+          dl 1__0Z2D4y2DhWQ-M0C1-MuuvQiE3Bym7F /tmp/repo.zip
+          dl 1nvNOXsmto3UcLfZYs5a8CnobwUsQWFAn /tmp/rel/HotstickRemote_v1.1.1.cia
+          dl 1K2m2eLg5BvVxUaAfM8ENhTX5Y7OFIAn- /tmp/rel/HotstickRemote.3dsx
+          dl 1PHxw2aKajcma-kf1OSSCYWnOfiH-vA7a /tmp/rel/FireTVRemote_PC.exe
+          sha256sum -c <<'SUMS'
+          a9e10ffe6ac156942ee1c95f31ab3f0e40c17f1c3ae1e347f8d766023e5c669c  /tmp/repo.zip
+          dd0a4b9cb36989cc47f71aff966ff5c5e4bdee60f5f17432fcbb6ccdba949437  /tmp/rel/HotstickRemote_v1.1.1.cia
+          220b423858c5f485b30bf819b2d0835ee26474c74d9d41081856ecc2ae7804c0  /tmp/rel/HotstickRemote.3dsx
+          5fad4d72e69049846f52ef9e154b002022890a8e73ac8cc92434c0e2ac48558a  /tmp/rel/FireTVRemote_PC.exe
+          SUMS
+          unzip -o -q /tmp/repo.zip -d .
+      - name: Commit the source
+        run: |
+          git config user.name "JCSuperstud"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add -A
+          git commit -m "Hotstick 3DS Remote v1.1.1" || true
+          git push
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.1 /tmp/rel/* --title "Hotstick 3DS Remote v1.1.1" --notes "Scan docs/install_qr.png with FBI (Remote Install > Scan QR Code), or install HotstickRemote_v1.1.1.cia. New name, banner, icon and startup sound. FireTVRemote_PC.exe is the PC app that sends the TV's screen to the 3DS (Watch). See HOW_TO_USE.txt."
