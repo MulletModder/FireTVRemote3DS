@@ -307,9 +307,11 @@ int scan_port(int port, u32 *ips, int max) {
     u32 me = net_my_ip();
     if (!me) return 0;
     int found = 0;
-    for (int base = 1; base < 255 && found < max; base += 32) {
-        int fds[32]; u32 who[32]; int cnt = 0;
-        for (int i = base; i < base + 32 && i < 255; i++) {
+    // 16 at a time (the 3DS can't hold many sockets open), and keep listening for the whole wait:
+    // a quick "no" from one address must not end the wait for the others
+    for (int base = 1; base < 255 && found < max; base += 16) {
+        int fds[16]; u32 who[16]; bool done[16]; int cnt = 0;
+        for (int i = base; i < base + 16 && i < 255; i++) {
             u32 ip = (me & 0x00FFFFFF) | ((u32)i << 24);
             if (ip == me) continue;
             int s = socket(AF_INET, SOCK_STREAM, IPPROTO_IP);
@@ -317,16 +319,28 @@ int scan_port(int port, u32 *ips, int max) {
             fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
             struct sockaddr_in a = {0};
             a.sin_family = AF_INET; a.sin_port = htons(port); a.sin_addr.s_addr = ip;
-            connect(s, (struct sockaddr *)&a, sizeof a);
-            fds[cnt] = s; who[cnt] = ip; cnt++;
+            int r = connect(s, (struct sockaddr *)&a, sizeof a);
+            fds[cnt] = s; who[cnt] = ip; done[cnt] = false;
+            if (r == 0 && found < max) { ips[found++] = ip; done[cnt] = true; }
+            cnt++;
         }
-        struct pollfd p[32];
-        for (int i = 0; i < cnt; i++) { p[i].fd = fds[i]; p[i].events = POLLOUT; p[i].revents = 0; }
-        poll(p, cnt, 600);
-        for (int i = 0; i < cnt; i++) {
-            if ((p[i].revents & POLLOUT) && !(p[i].revents & (POLLERR | POLLHUP)) && found < max) ips[found++] = who[i];
-            close(fds[i]);
+        u64 end = osGetTime() + 900;
+        int left = cnt;
+        while (left > 0 && osGetTime() < end && found < max) {
+            struct pollfd p[16]; int map[16], n = 0;
+            for (int i = 0; i < cnt; i++) if (!done[i]) { p[n].fd = fds[i]; p[n].events = POLLOUT; p[n].revents = 0; map[n++] = i; }
+            int wait = (int)(end - osGetTime());
+            if (poll(p, n, wait > 0 ? wait : 1) <= 0) break;
+            for (int k = 0; k < n; k++) {
+                if (!p[k].revents) continue;
+                int i = map[k];
+                done[i] = true; left--;
+                int e = 0; socklen_t el = sizeof e;
+                getsockopt(fds[i], SOL_SOCKET, SO_ERROR, &e, &el);
+                if ((p[k].revents & POLLOUT) && !(p[k].revents & (POLLERR | POLLHUP)) && !e && found < max) ips[found++] = who[i];
+            }
         }
+        for (int i = 0; i < cnt; i++) close(fds[i]);
     }
     return found;
 }

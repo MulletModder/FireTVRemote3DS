@@ -194,7 +194,7 @@ static void answerer() {
         if (n < 0) { Sleep(200); continue; }
         b[n] = 0;
         if (strncmp(b, "FTV3DS?", 7) != 0) continue;
-        string r = "FTV3DS! " + g_set.get("name", "Fire TV");
+        string r = "FTV3DS! " + g_set.get("name", "Fire TV") + "\nip=" + g_set.get("ip") + "\n";
         sendto(u, r.data(), (int)r.size(), 0, (sockaddr*)&from, fl);
     }
 }

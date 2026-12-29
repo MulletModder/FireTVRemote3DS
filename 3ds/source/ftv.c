@@ -7,6 +7,11 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include <arpa/inet.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 TvConfig g_tv;
 char g_err[128];
@@ -243,12 +248,70 @@ bool ftv_describe(u32 ip, const char *loc, FoundTv *tv) {
     return ok;
 }
 
+char g_pc_tvname[64];
+// Calls out to Fire TV Remote on a PC (UDP 8096); its answer can carry the TV's address.
+u32 pc_ask_tv(void) {
+    int s = socket(AF_INET, SOCK_DGRAM, IPPROTO_IP);
+    if (s < 0) return 0;
+    int yes = 1;
+    setsockopt(s, SOL_SOCKET, SO_BROADCAST, &yes, sizeof yes);
+    struct sockaddr_in me = {0};
+    me.sin_family = AF_INET; me.sin_port = htons(51962); me.sin_addr.s_addr = INADDR_ANY;
+    bind(s, (struct sockaddr *)&me, sizeof me);
+    fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
+    u32 targets[2] = {0xFFFFFFFFu, net_my_ip() | 0xFF000000u};
+    u32 tv = 0;
+    for (int round = 0; round < 2 && !tv; round++) {
+        for (int t = 0; t < 2; t++) {
+            struct sockaddr_in to = {0};
+            to.sin_family = AF_INET; to.sin_port = htons(8096); to.sin_addr.s_addr = targets[t];
+            sendto(s, "FTV3DS?", 7, 0, (struct sockaddr *)&to, sizeof to);
+        }
+        u64 end = osGetTime() + 700;
+        while (osGetTime() < end && !tv) {
+            struct pollfd p = {s, POLLIN, 0};
+            if (poll(&p, 1, 100) <= 0) continue;
+            char b[160];
+            int n = recv(s, b, sizeof b - 1, 0);
+            if (n < 8) continue;
+            b[n] = 0;
+            if (strncmp(b, "FTV3DS!", 7)) continue;
+            char *ipl = strstr(b, "\nip=");
+            if (!ipl) continue;
+            char ipt[20]; int il = strcspn(ipl + 4, "\r\n ");
+            if (il > 15) continue;
+            memcpy(ipt, ipl + 4, il); ipt[il] = 0;
+            u32 ip = inet_addr(ipt);
+            if (ip == INADDR_NONE || !ip) continue;
+            int nl = strcspn(b + 8, "\n");
+            if (nl > 63) nl = 63;
+            memcpy(g_pc_tvname, b + 8, nl); g_pc_tvname[nl] = 0;
+            tv = ip;
+        }
+    }
+    close(s);
+    return tv;
+}
+
 int ftv_find(FoundTv *out, int max) {
     u32 ips[16]; char locs[16][160];
     int n = ssdp_search(ips, locs, 16, 2500), found = 0;
     for (int i = 0; i < n && found < max; i++)
         if (ftv_describe(ips[i], locs[i], &out[found])) found++;
     if (found) return found;
+    // the Fire TV Remote app on a PC knows the TV's address: ask it
+    u32 pc_tv = pc_ask_tv();
+    if (pc_tv) {
+        HttpAnswer a = http_request("GET", pc_tv, DIAL_PORT, false, "/apps/FireTVRemote", "", NULL, 2500);
+        int st = a.status;
+        http_free(&a);
+        if (st == 200 || st == 0) {   // even if the TV is asleep, it's worth trying
+            memset(&out[0], 0, sizeof out[0]);
+            out[0].ip = pc_tv;
+            snprintf(out[0].name, sizeof out[0].name, "%s", g_pc_tvname[0] ? g_pc_tvname : "Fire TV");
+            return 1;
+        }
+    }
     // some routers drop that question, so knock on every home address
     u32 open[16];
     int m = scan_port(DIAL_PORT, open, 16);

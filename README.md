@@ -11,7 +11,7 @@ Scan this with **FBI → Remote Install → Scan QR Code**:
 
 ![install QR](docs/install_qr.png)
 
-Or download `HotstickRemote_v1.1.1.cia` (or the `.3dsx`) from [Releases](../../releases).
+Or download `HotstickRemote.cia` (or the `.3dsx`) from [Releases](../../releases).
 
 ## Features
 - Full remote on the touch screen plus the 3DS buttons (D-pad, OK, Back, Home, Menu, play/pause, rewind/fast forward, volume, mute, sleep)

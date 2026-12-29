@@ -12,7 +12,7 @@
 #include "breakout.h"
 #include <arpa/inet.h>
 
-#define VERSION "1.1.1"
+#define VERSION "1.1.2"
 
 // ---------------------------------------------------------------- background worker
 enum { J_PRESS, J_TYPE, J_APPS, J_OPEN, J_FIND, J_CHOOSE, J_PIN, J_MANUAL };

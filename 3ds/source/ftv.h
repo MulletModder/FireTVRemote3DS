@@ -26,3 +26,5 @@ bool ftv_type(const char *text);
 int  ftv_apps(TvApp *out, int max);
 bool ftv_open(const char *id);
 bool ftv_wake(void);
+u32  pc_ask_tv(void);                         // the TV address, from Fire TV Remote on a PC (0 if none)
+extern char g_pc_tvname[64];

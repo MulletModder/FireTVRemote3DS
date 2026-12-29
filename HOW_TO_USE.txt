@@ -1,13 +1,14 @@
-HOTSTICK 3DS REMOTE  -  v1.1.1
+HOTSTICK 3DS REMOTE  -  v1.1.2
 
 INSTALL
-Copy HotstickRemote_v1.1.1.cia to your SD card and install it with FBI.
+Copy HotstickRemote.cia to your SD card and install it with FBI.
 (Or put HotstickRemote.3dsx in sdmc:/3ds/ and run it from the Homebrew Launcher.)
 
 FIRST RUN
 Your 3DS and Fire TV must be on the same Wi-Fi.
 Press A to search. Pick your TV and a PIN shows on the TV. Press A and type it in.
-No TV found? Press X and type the TV's address
+No TV found? Open the Fire TV Remote PC app (it tells the 3DS where the TV is),
+or press X and type the TV's address
 (on the TV: Settings > My Fire TV > About > Network).
 
 BUTTONS

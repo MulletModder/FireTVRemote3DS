@@ -108,7 +108,7 @@ static u32 find_pc(void) {
             b[n] = 0;
             if (strncmp(b, "FTV3DS!", 7)) continue;
             found = who.sin_addr.s_addr;
-            if (n > 8) snprintf(g_st_tvname, sizeof g_st_tvname, "%s", b + 8);
+            if (n > 8) { int nl = strcspn(b + 8, "\r\n"); if (nl > 63) nl = 63; memcpy(g_st_tvname, b + 8, nl); g_st_tvname[nl] = 0; }
             break;
         }
     }
