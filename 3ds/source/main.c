@@ -12,7 +12,7 @@
 #include "breakout.h"
 #include <arpa/inet.h>
 
-#define VERSION "1.1.0"
+#define VERSION "1.1.1"
 
 // ---------------------------------------------------------------- background worker
 enum { J_PRESS, J_TYPE, J_APPS, J_OPEN, J_FIND, J_CHOOSE, J_PIN, J_MANUAL };
@@ -222,7 +222,7 @@ static void draw_top(bool paired) {
     }
     C2D_DrawRectSolid(0, 0, 0, 400, 30, PANEL);
     C2D_DrawRectSolid(0, 30, 0, 400, 2, ORANGE);
-    text("Fire TV Remote", 10, 6, 0.62f, INK, 0);
+    text("Hotstick 3DS Remote", 10, 6, 0.62f, INK, 0);
     text("v" VERSION, 392, 9, 0.45f, DIM, 2);
     char line[160];
     if (paired) snprintf(line, sizeof line, "%s  -  %s", g_tv.name[0] ? g_tv.name : "Fire TV", ip_str(g_tv.ip));

@@ -15,8 +15,8 @@ DATA		:=	data
 INCLUDES	:=	include source
 GRAPHICS	:=	gfx
 ROMFS		:=
-APP_TITLE	:=	Fire TV Remote
-APP_DESCRIPTION	:=	Control your Fire TV from your 3DS
+APP_TITLE   := Hotstick 3DS Remote
+APP_DESCRIPTION := Control and watch your Fire TV from your 3DS
 APP_AUTHOR	:=	JCSuperstud
 ICON		:=	icon.png
 

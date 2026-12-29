@@ -1,4 +1,6 @@
-# Fire TV Remote for 3DS
+# Hotstick 3DS Remote
+
+![banner](docs/banner.png)
 
 Control your Amazon Fire TV from a Nintendo 3DS, and watch the TV's screen on the 3DS's top screen.
 
@@ -9,7 +11,7 @@ Scan this with **FBI → Remote Install → Scan QR Code**:
 
 ![install QR](docs/install_qr.png)
 
-Or download `FireTVRemote_v1.1.0.cia` (or the `.3dsx`) from [Releases](../../releases).
+Or download `HotstickRemote_v1.1.1.cia` (or the `.3dsx`) from [Releases](../../releases).
 
 ## Features
 - Full remote on the touch screen plus the 3DS buttons (D-pad, OK, Back, Home, Menu, play/pause, rewind/fast forward, volume, mute, sleep)
