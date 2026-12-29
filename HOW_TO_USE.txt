@@ -1,0 +1,31 @@
+FIRE TV REMOTE FOR 3DS  -  v1.1.0
+
+INSTALL
+Copy FireTVRemote_v1.1.0.cia to your SD card and install it with FBI.
+(Or put FireTVRemote.3dsx in sdmc:/3ds/ and run it from the Homebrew Launcher.)
+
+FIRST RUN
+Your 3DS and Fire TV must be on the same Wi-Fi.
+Press A to search. Pick your TV and a PIN shows on the TV. Press A and type it in.
+No TV found? Press X and type the TV's address
+(on the TV: Settings > My Fire TV > About > Network).
+
+BUTTONS
+D-Pad / Circle Pad  move          A  OK            B  Back
+X  Home    Y  Menu                L / R  rewind / fast forward
+START  play / pause               ZL / ZR or C-stick  volume
+SELECT  type text on the TV       START + SELECT  quit
+The touch screen is a full remote too. Apps opens any app on the TV.
+
+WATCH (the TV's screen on the 3DS)
+1. On the PC, open "PC app\Fire TV Remote.exe" from this folder (it replaces the old one;
+   your pairing carries over). It needs ADB debugging on the TV, like the PC's TV-screen window.
+2. The first time, Windows asks about the firewall: allow it on Private networks.
+3. On the 3DS tap Watch. The first time, click Yes on the PC to allow your 3DS.
+The picture fills the top screen and every button still works the TV.
+If the 3DS can't find the PC, press X there and type the PC's address.
+Protected shows such as Netflix are black. No sound on the 3DS.
+About 8 pictures a second on an old 3DS, smoother on a New 3DS.
+
+???
+Some remotes hide things behind the volume label. Try tapping it a few times, fast.
