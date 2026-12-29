@@ -1,0 +1,36 @@
+name: Publish v1.1.0
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the files
+        run: |
+          dl() { curl -fsSL -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          mkdir -p /tmp/rel
+          dl 1rpNn7-oWIQUfjkijIVXH7n8k1tBek8mt /tmp/repo.zip
+          dl 1UnXp6rLUcvlQnaWuAyLgPYDSrkqTb9U_ /tmp/rel/FireTVRemote_v1.1.0.cia
+          dl 1SgxMzkeBbzkOMzj8viOQ1DHytDUWfSeW /tmp/rel/FireTVRemote.3dsx
+          dl 1PHxw2aKajcma-kf1OSSCYWnOfiH-vA7a /tmp/rel/FireTVRemote_PC.exe
+          sha256sum -c <<'SUMS'
+          abd3ee5bbfbb38722ee7c542bd78ca126180bb06ed3840121eee15b2ca12bf7c  /tmp/repo.zip
+          b1779d25370b42a89fcaa03e4a8e44c067896a4307f25a1d0fcfd1cbc89d111b  /tmp/rel/FireTVRemote_v1.1.0.cia
+          919c19ce19270f18cc0349df71ffb7a45205e0133aefd9603646d377d292f9bf  /tmp/rel/FireTVRemote.3dsx
+          5fad4d72e69049846f52ef9e154b002022890a8e73ac8cc92434c0e2ac48558a  /tmp/rel/FireTVRemote_PC.exe
+          SUMS
+          unzip -o -q /tmp/repo.zip -d .
+      - name: Commit the source
+        run: |
+          git config user.name "JCSuperstud"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add -A
+          git commit -m "Fire TV Remote for 3DS v1.1.0" || true
+          git push
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.0 /tmp/rel/* --title "Fire TV Remote for 3DS v1.1.0" --notes "Scan docs/install_qr.png with FBI (Remote Install > Scan QR Code), or install FireTVRemote_v1.1.0.cia. FireTVRemote_PC.exe is the PC app that sends the TV's screen to the 3DS (Watch). See HOW_TO_USE.txt."
