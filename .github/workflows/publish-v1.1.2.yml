@@ -1,0 +1,36 @@
+name: Publish v1.1.2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the files
+        run: |
+          dl() { curl -fsSL -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          mkdir -p /tmp/rel
+          dl 10iv_OCrBeenurSaMLO8veZOdNPlfBCI9 /tmp/repo.zip
+          dl 1F2ju9glu2aSJ0_hQH5qR31xzmYDFo2gM /tmp/rel/HotstickRemote.cia
+          dl 1I6c3C4jtGD-0WxhlCMWb--HODaYpBrez /tmp/rel/HotstickRemote.3dsx
+          dl 19dwDMii0xGe9Sm96JubBdrBDYY77xQ7q /tmp/rel/FireTVRemote_PC.exe
+          sha256sum -c <<'SUMS'
+          22c59b6bc24748c3f5afa541f581996a5bda8fc803d9b32f4dc98231a9df3e89  /tmp/repo.zip
+          7a59534e1bd2ade17099517dc60bcad074b5a5a6e15cea149e2bc3b71ddd1f4c  /tmp/rel/HotstickRemote.cia
+          74f3007fe42bf121f6783f88383320481980c288bab7e18870c447de170ffc38  /tmp/rel/HotstickRemote.3dsx
+          cfb8e25d7b90a19cf7b5c6850924ca87bc229606bb521be5d219f63faa9609db  /tmp/rel/FireTVRemote_PC.exe
+          SUMS
+          unzip -o -q /tmp/repo.zip -d .
+      - name: Commit the source
+        run: |
+          git config user.name "JCSuperstud"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add -A
+          git commit -m "Hotstick 3DS Remote v1.1.2" || true
+          git push
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.2 /tmp/rel/* --latest --title "Hotstick 3DS Remote v1.1.2" --notes "Finding the TV works on more networks: the scan no longer stops early, and the PC app (FireTVRemote_PC.exe) tells the 3DS where the TV is. The QR in docs/install_qr.png always installs the newest release."
