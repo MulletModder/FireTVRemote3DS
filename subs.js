@@ -314,11 +314,11 @@ const NPM=[
  ['https://registry.npmjs.org/sts-whisper-base/-/sts-whisper-base-1.0.0.tgz',52236560,null]];
 const db=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open('miidia-subs',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>ok(null);
   q.onsuccess=()=>{try{const t=q.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ok(null);}catch(e){ok(null);}};}catch(e){ok(null);}});
-self.SubsFromNpm=async tell=>{
-  const kept=await db('readonly',s=>s.get('engine-3')); if(kept) return kept;
+self.NpmFiles=async(key,NPM,tell)=>{
+  const kept=await db('readonly',s=>s.get(key)); if(kept) return kept;
   const total=NPM.reduce((n,x)=>n+x[1],0), files={}; let got=0;
   for(const [url,,want] of NPM){
-    const r=await fetch(url); if(!r.ok||!r.body) throw Error('The subtitle engine could not be downloaded.');
+    const r=await fetch(url); if(!r.ok||!r.body) throw Error('Failed to fetch');
     const count=new TransformStream({transform(c,k){got+=c.byteLength;tell(Math.min(got,total),total);k.enqueue(c);}});
     const tar=new Uint8Array(await new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const txt=(a,n)=>new TextDecoder().decode(tar.subarray(a,a+n)).split('\0')[0];
@@ -329,7 +329,8 @@ self.SubsFromNpm=async tell=>{
       p+=512+Math.ceil(n/512)*512;
     }
   }
-  await db('readwrite',s=>s.put(files,'engine-3'));
+  await db('readwrite',s=>s.put(files,key));
   return files;
 };
+self.SubsFromNpm=tell=>NpmFiles('engine-3',NPM,tell);
 }
