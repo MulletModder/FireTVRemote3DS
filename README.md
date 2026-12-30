@@ -1,2 +1,1 @@
-Web page for Mii-dia Center (Nintendo 3DS): shrinks videos and writes subtitles from their sound in your browser, and hands the files to the 3DS. AGPL v3 or later. The rest of the source is inside the app, in romfs:/legal of mediaden.cia on the install branch.
-The page downloads transformers.js, ONNX Runtime Web, Silero VAD, Whisper base and Mediabunny (MPL 2.0) from the npm registry when it is used. x264.wasm is x264 (GPL 2 or later), built from the files in x264.
+Sends visitors to the new Mii-dia Center page, https://mulletmodder.github.io/MiidiaCenter/
