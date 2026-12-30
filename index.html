@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Mii-dia Center online</title>
-<meta name="claude:search" content="Drop in a video and get subtitles written from its sound, then send both to the Mii-dia Center app on a Nintendo 3DS. The video plays on a drawn old TV with the new subtitles under it, the lines can be corrected, and a .srt file is saved. A teal checked page; also called auto captions, a caption or SRT generator, speech to text.">
+<meta name="claude:search" content="Send books, comics, videos and songs to the Mii-dia Center app on a Nintendo 3DS over Wi-Fi, and get subtitles written from the sound of a video. The video plays on a drawn old TV with the new subtitles under it, the lines can be corrected, and a .srt file is saved. A teal checked page; also called auto captions, a caption or SRT generator, speech to text.">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap">
 <style>
@@ -38,26 +38,34 @@ button:disabled{opacity:.5;cursor:default}
 #cues button{min-height:44px;border:0;background:none;color:var(--teal);padding:0 8px;font-variant-numeric:tabular-nums}
 textarea{width:100%;border:0;background:none;resize:none;padding:10px 6px;field-sizing:content;line-height:1.4;overflow-wrap:anywhere}
 ol{padding-left:1.3em;max-width:66ch}li{margin:.3em 0}[hidden]{display:none!important}
+#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.kind{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}.kind.has{border-color:var(--teal)}
+.kind h3{margin:0;font-size:18px}.kind p{margin:2px 0 8px;font-size:14px}.kind ul{list-style:none;margin:0 0 8px;padding:0;flex:1;max-height:264px;overflow:auto}
+.kind li{display:flex;align-items:center;gap:6px;margin:0;border-top:1px solid var(--line);overflow-wrap:anywhere}.kind li span{flex:1;padding:6px 0}.kind li button{border:0;background:none;color:var(--teal);padding:0 6px;flex:none}
+@media(max-width:560px){#kinds{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><label id="tv"><img src="tv.webp" alt="An old TV showing the Mii dia center logo on static">
-<span id="hint"><span>Drop files here, or tap to choose</span></span>
+<span id="hint"><span>Drop books, videos or songs here</span></span>
 <div id="pic" hidden><video id="film" playsinline></video><p id="cap"></p></div>
 <input id="file" type="file" multiple></label></header>
 <main>
-<h1 id="title">Automatic subtitles for your videos</h1>
-<p id="say" class="soft" role="status">Your video stays on this computer. The page listens to it and writes down what people say.</p>
+<h1 id="title">Send books, comics and videos to your 3DS</h1>
+<p id="say" class="soft" role="status">Drop everything on the TV, then press Send. Videos get automatic subtitles first. Your files go only to your 3DS.</p>
 <div id="bar" hidden><i></i></div>
-<div class="row"><label>People speak <select id="lang"></select></label><label class="tick" id="enbox" hidden><input type="checkbox" id="en">Write in English</label><button id="stop" hidden>Stop</button></div>
+<button id="stop" hidden>Stop</button>
 <section id="done" hidden>
 <div class="row"><button id="play">Play</button><button id="save" >Save subtitles</button><button id="again">Next video</button></div>
 <p class="soft">Fix any line by typing in it. Tap a time to hear it.</p>
 <ul id="cues"></ul></section>
 <h2>Send it to the 3DS</h2>
-<p class="soft" id="ready"></p>
+<div id="kinds"></div>
+<p id="odd" role="status"></p>
 <div class="row"><label>Address on the 3DS <input id="addr" type="text" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"></label><label>MP4s go to <select id="where"><option value="videos">Videos</option><option value="movies">Movies</option></select></label><button id="send" class="go">Send to 3DS</button></div>
 <p id="sent" role="status"></p>
 <p class="soft">In Mii-dia Center on the 3DS, open Add and tap Start Wi-Fi adding. It shows the address. This device and the 3DS need to be on the same Wi-Fi.</p>
-<p class="soft">The first video starts slower, because the page downloads about 95 MB of speech software. A PC does this best. Automatic subtitles get some words wrong, mostly over loud music or when people talk at once. MP4 with AAC sound works.</p>
+<h2>Automatic subtitles</h2>
+<div class="row"><label>People speak <select id="lang"></select></label><label class="tick" id="enbox" hidden><input type="checkbox" id="en">Write in English</label></div>
+<p class="soft">Choose the language before you drop a video. The first video starts slower, because the page downloads about 95 MB of speech software. A PC does this best. Automatic subtitles get some words wrong, mostly over loud music or when people talk at once. MP4 with AAC sound works.</p>
 </main>
 <script src="subs.js"></script>
 <script>{
@@ -74,7 +82,24 @@ const srtName=()=>name.replace(/\.[^.]*$/,'')+'.srt', srtFile=()=>new File([make
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(srtFile());a.download=srtName();a.click();say('Saved as '+srtName())};
 /* hand everything to the page that the 3DS itself serves */
 const bag=()=>[...ready,...(film0&&cues.length?[film0,srtFile()]:[])];
-const count=()=>{const n=bag().length;$('send').disabled=!n;$('ready').textContent=n?'Ready to send: '+bag().map(f=>f.name).join(', '):'Nothing to send yet. Books, comics and songs can be dropped here too.'};
+const KINDS=[
+  ['Books','epub, pdf, docx, txt, html, md, rtf, odt, fb2, and a jpg or png with the same name for a cover','epub pdf docx txt html htm md rtf odt fb2 log csv jpg jpeg png webp'],
+  ['Comics','cbz or zip','cbz zip'],
+  ['Videos and movies','mp4, and a srt or vtt if you have one','mp4 m4v mov 3gp srt vtt'],
+  ['Songs','mp3, m4a, ogg, flac, wav','mp3 m4a aac ogg opus flac wav']];
+const ext=f=>(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase(), kind=f=>KINDS.findIndex(k=>k[2].split(' ').includes(ext(f)));
+const drop=f=>{if(f===film0||(film0&&f.name===srtName())) film0=null;else ready=ready.filter(x=>x!==f);count()};
+const boxes=KINDS.map(([n,hint,types])=>{
+  const d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),u=document.createElement('ul'),b=document.createElement('button');
+  d.className='kind';h.textContent=n;p.className='soft';p.textContent=hint;b.textContent='Add '+n.toLowerCase();
+  b.onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept=types.split(' ').map(t=>'.'+t).join(',');i.onchange=()=>add(i.files);i.click()};
+  d.append(h,p,u,b);$('kinds').append(d);return {d,u};
+});
+const count=()=>{
+  const all=bag();$('send').disabled=!all.length;$('send').textContent=all.length?'Send '+all.length+(all.length>1?' files':' file')+' to 3DS':'Send to 3DS';
+  boxes.forEach(({d,u},k)=>{const mine=all.filter(f=>kind(f)===k);d.classList.toggle('has',!!mine.length);
+    u.replaceChildren(...mine.map(f=>{const li=document.createElement('li'),t=document.createElement('span'),x=document.createElement('button');t.textContent=f.name;x.textContent='Remove';x.setAttribute('aria-label','Remove '+f.name);x.onclick=()=>drop(f);li.append(t,x);return li}))});
+};
 let peer=null,peerAt='';
 try{if(localStorage.addr) $('addr').value=localStorage.addr}catch(e){}
 $('send').onclick=()=>{
@@ -84,7 +109,7 @@ $('send').onclick=()=>{
   peerAt='http://'+m[1]+':'+(m[2]||8080);peer=window.open(peerAt+'/#from-online','miidia3ds');
   $('sent').textContent=peer?'Opening the page on your 3DS. It takes over from there.':'The browser blocked the new tab. Allow it and press Send again.';
 };
-addEventListener('message',e=>{if(peer&&e.source===peer&&e.origin===peerAt&&e.data==='miidia-ready'){const f=bag();peer.postMessage({miidia:f,movies:$('where').value==='movies'},peerAt);$('sent').textContent='Handed over '+f.length+(f.length>1?' files':' file')+'. The other tab shows the progress; leave both open.';ready=[];film0=null;count();peer=null}});
+addEventListener('message',e=>{if(peer&&e.source===peer&&e.origin===peerAt&&e.data==='miidia-ready'){const f=bag();peer.postMessage({miidia:f,movies:$('where').value==='movies'},peerAt);$('sent').textContent='Handed over '+f.length+(f.length>1?' files':' file')+'. The other tab shows the progress; leave both open.';ready=[];film0=null;count();$('odd').textContent='';if(!busy) say('Sent on to the 3DS page. Drop in more any time.');peer=null}});
 function list(){
   $('cues').replaceChildren(...cues.map(c=>{const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('textarea');
     b.textContent=clock(c.a);b.onclick=()=>{film.currentTime=c.a;film.play().catch(()=>{})};t.value=c.text;t.rows=c.text.split('\n').length;t.setAttribute('aria-label','Line at '+clock(c.a));t.oninput=()=>{c.text=t.value;show()};li.append(b,t);c.li=li;return li}));
@@ -94,7 +119,7 @@ const show=()=>{const t=film.currentTime,c=cues.find(c=>t>=c.a&&t<c.b);$('cap').
 film.ontimeupdate=show;film.onplay=film.onpause=()=>$('play').textContent=film.paused?'Play':'Pause';
 $('play').onclick=()=>film.paused?film.play().catch(()=>say('This browser cannot play this video, but the subtitles are fine.')):film.pause();
 $('stop').onclick=()=>{stop=true;say('Stopping')};
-const pick=()=>{queue=[];$('done').hidden=true;$('pic').hidden=true;$('hint').hidden=false;$('title').textContent='Automatic subtitles for your videos';film.pause();say('Drop in the next one.')};
+const pick=()=>{queue=[];$('done').hidden=true;$('pic').hidden=true;$('hint').hidden=false;$('title').textContent='Send books, comics and videos to your 3DS';film.pause();say('Drop in the next one.')};
 $('again').onclick=()=>{if(queue.length) next();else{pick();$('file').click()}};
 async function next(){
   if(busy||!queue.length) return;
@@ -115,10 +140,13 @@ async function next(){
   busy=false;bar(null);$('stop').hidden=true;
 }
 const add=fs=>{
-  fs=[...fs];const stem=n=>n.replace(/\.[^.]*$/,'').toLowerCase(),own=fs.filter(f=>/\.(srt|vtt)$/i.test(f.name)).map(f=>stem(f.name));
+  fs=[...fs];const odd=fs.filter(f=>kind(f)<0);fs=fs.filter(f=>kind(f)>=0&&f.size);
+  $('odd').textContent=odd.length?'Left out: '+odd.map(f=>f.name).join(', ')+'. '+(odd.some(f=>/^(mobi|azw3?|kfx)$/.test(ext(f)))?"The 3DS app can't open Kindle books. An EPUB works.":odd.some(f=>/^(cbr|rar|cb7)$/.test(ext(f)))?'Comics need to be cbz or zip.':'The 3DS app cannot open that type.'):'';
+  if(!fs.length){if(odd.length) say('Nothing was added.');return}
+  ready=ready.filter(x=>!fs.some(f=>f.name===x.name));const stem=n=>n.replace(/\.[^.]*$/,'').toLowerCase(),own=fs.filter(f=>/\.(srt|vtt)$/i.test(f.name)).map(f=>stem(f.name));
   const v=fs.filter(f=>/\.(mp4|m4v|mov|3gp)$/i.test(f.name)&&!own.some(o=>o===stem(f.name)||o.startsWith(stem(f.name)+'.')));
   ready.push(...fs.filter(f=>!v.includes(f)));queue.push(...v);count();
-  if(!v.length) return say(fs.length+(fs.length>1?' files are':' file is')+' ready to send to the 3DS below.');
+  if(!v.length){if(!busy) say(fs.length+(fs.length>1?' files are':' file is')+' ready to send. Add more, or press Send below.');return}
   if(busy) say('Added to the queue');else if($('done').hidden) next();else{say(v.length+' added. Press Next video when you are done with this one.');$('again').textContent='Next video'}
 };
 $('file').onchange=()=>{add($('file').files);$('file').value=''};
